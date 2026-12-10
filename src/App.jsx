@@ -1,37 +1,16 @@
 import React from "react";
-import PropTypes from "prop-types";
-import { CircularProgress } from "@material-ui/core";
-import { withStyles } from "@material-ui/core/styles";
+import { Box, CircularProgress, Toolbar } from "@mui/material";
 import {
   Restaurant,
   Wifi,
   DirectionsCar,
   LocalParking,
   LocalLaundryService
-} from "@material-ui/icons";
+} from "@mui/icons-material";
 import { Header, Drawer } from "./components/layouts";
 import { Table, Snackbar, Modal } from "./components";
 import { fetchItems, updateItem, addItem, deleteItem } from "./api";
 import { pages } from "./consts";
-
-const styles = theme => ({
-  root: {
-    display: "flex"
-  },
-  toolbar: theme.mixins.toolbar,
-  content: {
-    flexGrow: 1,
-    backgroundColor: theme.palette.background.default,
-    padding: theme.spacing.unit * 3
-  },
-  spinner: {
-    display: "block",
-    position: "fixed",
-    zIndex: 1031,
-    top: 300,
-    right: "calc(50% - 25px)"
-  }
-});
 
 class App extends React.Component {
   constructor(props) {
@@ -39,7 +18,7 @@ class App extends React.Component {
     this.state = {
       openModal: false,
       openSnackbar: false,
-      variantSnackbar: "",
+      variantSnackbar: "info",
       messageSnackbar: "",
       loading: false,
       page: 0,
@@ -62,14 +41,13 @@ class App extends React.Component {
         switch (currentPage.id) {
           case 0:
             fetchItems("city")
-              .then(response => {
-                currentPage.fields.find(
-                  field => field.id === "city"
-                ).options = response.cities.map(city => ({
-                  id: city.id,
-                  label: city.name,
-                  value: city.name
-                }));
+              .then(res => {
+                currentPage.fields.find(field => field.id === "city").options =
+                  res.cities.map(city => ({
+                    id: city.id,
+                    label: city.name,
+                    value: city.name
+                  }));
               })
               .catch(error => console.log(error));
             data = response.hotels.map(hotel => ({
@@ -91,38 +69,35 @@ class App extends React.Component {
             }));
             break;
           case 1:
-            fetchItems("hotel").then(response => {
-              currentPage.fields.find(
-                field => field.id === "hotel"
-              ).options = response.hotels.map(hotel => ({
-                id: hotel.id,
-                label: hotel.name,
-                value: hotel.name
-              }));
+            fetchItems("hotel").then(res => {
+              currentPage.fields.find(field => field.id === "hotel").options =
+                res.hotels.map(hotel => ({
+                  id: hotel.id,
+                  label: hotel.name,
+                  value: hotel.name
+                }));
             });
             data = response.rooms;
             break;
           case 2:
-            fetchItems("hotel").then(response => {
-              currentPage.fields.find(
-                field => field.id === "hotel"
-              ).options = response.hotels.map(hotel => ({
-                id: hotel.id,
-                label: hotel.name,
-                value: hotel.name
-              }));
+            fetchItems("hotel").then(res => {
+              currentPage.fields.find(field => field.id === "hotel").options =
+                res.hotels.map(hotel => ({
+                  id: hotel.id,
+                  label: hotel.name,
+                  value: hotel.name
+                }));
             });
             data = response.reviews;
             break;
           case 3:
-            fetchItems("room").then(response => {
-              currentPage.fields.find(
-                field => field.id === "room"
-              ).options = response.rooms.map(room => ({
-                id: room.id,
-                label: room.number,
-                value: room.number
-              }));
+            fetchItems("room").then(res => {
+              currentPage.fields.find(field => field.id === "room").options =
+                res.rooms.map(room => ({
+                  id: room.id,
+                  label: room.number,
+                  value: room.number
+                }));
             });
             data = response.bookings;
             break;
@@ -136,7 +111,7 @@ class App extends React.Component {
           openSnackbar: true,
           variantSnackbar: "error",
           messageSnackbar:
-            error.response.data.message ||
+            error?.response?.data?.message ||
             "Sorry, something went wrong. Please try again!",
           data: [],
           loading: false
@@ -205,7 +180,7 @@ class App extends React.Component {
           openSnackbar: true,
           variantSnackbar: "error",
           messageSnackbar:
-            error.response.data.message ||
+            error?.response?.data?.message ||
             "Sorry, something went wrong. Please try again!",
           loading: false
         });
@@ -277,7 +252,7 @@ class App extends React.Component {
           openSnackbar: true,
           variantSnackbar: "error",
           messageSnackbar:
-            error.response.data.message ||
+            error?.response?.data?.message ||
             "Sorry, something went wrong. Please try again!",
           loading: false,
           editItem: ""
@@ -304,7 +279,7 @@ class App extends React.Component {
             openSnackbar: true,
             variantSnackbar: "error",
             messageSnackbar:
-              error.response.data.message ||
+              error?.response?.data?.message ||
               "Sorry, something went wrong. Please try again!",
             loading: false
           });
@@ -328,9 +303,7 @@ class App extends React.Component {
   handleCloseModal = () => this.setState({ openModal: false });
 
   render() {
-    const { classes } = this.props;
     const currentPage = pages.find(page => page.id === this.state.page);
-    console.log(currentPage);
     const selectedItem = this.state.data.find(
       item => item.id === this.state.editItem
     );
@@ -389,7 +362,7 @@ class App extends React.Component {
     }
 
     return (
-      <div className={classes.root}>
+      <Box sx={{ display: "flex" }}>
         <Header handleSearch={this.search} searchValue={this.state.search} />
         <Drawer
           pages={pages.map(page => ({
@@ -399,15 +372,22 @@ class App extends React.Component {
           }))}
           handleSelectPage={this.handleSelectPage}
         />
-        <main className={classes.content}>
-          <div className={classes.toolbar} />
+        <Box
+          component="main"
+          sx={{
+            flexGrow: 1,
+            bgcolor: "background.default",
+            p: 3
+          }}
+        >
+          <Toolbar />
           <Table
             label={currentPage.label}
             rows={currentPage.rows}
             orderBy={currentPage.orderBy}
             data={this.state.data.filter(item =>
               item[currentPage.orderBy]
-                ? item[currentPage.orderBy].includes(this.state.search)
+                ? String(item[currentPage.orderBy]).includes(this.state.search)
                 : false
             )}
             handleStartEditing={this.handleStartEditing}
@@ -431,16 +411,20 @@ class App extends React.Component {
             />
           )}
           {this.state.loading && (
-            <CircularProgress className={classes.spinner} />
+            <CircularProgress
+              sx={{
+                display: "block",
+                position: "fixed",
+                zIndex: 1031,
+                top: 300,
+                right: "calc(50% - 25px)"
+              }}
+            />
           )}
-        </main>
-      </div>
+        </Box>
+      </Box>
     );
   }
 }
 
-App.propTypes = {
-  classes: PropTypes.object.isRequired
-};
-
-export default withStyles(styles)(App);
+export default App;

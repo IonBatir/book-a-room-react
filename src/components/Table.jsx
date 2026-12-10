@@ -1,7 +1,7 @@
 import React from "react";
-import classNames from "classnames";
 import PropTypes from "prop-types";
 import {
+  Box,
   Table,
   TableBody,
   TableCell,
@@ -15,10 +15,9 @@ import {
   Checkbox,
   IconButton,
   Tooltip
-} from "@material-ui/core";
-import { Add, Edit, Delete } from "@material-ui/icons";
-import { withStyles } from "@material-ui/core/styles";
-import { lighten } from "@material-ui/core/styles/colorManipulator";
+} from "@mui/material";
+import { Add, Edit, Delete } from "@mui/icons-material";
+import { lighten } from "@mui/material/styles";
 
 function desc(a, b, orderBy) {
   if (b[orderBy] < a[orderBy]) {
@@ -67,34 +66,32 @@ class EnhancedTableHead extends React.Component {
           <TableCell padding="checkbox">
             <Checkbox
               indeterminate={numSelected > 0 && numSelected < rowCount}
-              checked={numSelected === rowCount}
+              checked={rowCount > 0 && numSelected === rowCount}
               onChange={onSelectAllClick}
             />
           </TableCell>
-          {rows.map(row => {
-            return (
-              <TableCell
-                key={row.id}
-                align={row.numeric ? "right" : "left"}
-                padding={row.disablePadding ? "none" : "default"}
-                sortDirection={orderBy === row.id ? order : false}
+          {rows.map(row => (
+            <TableCell
+              key={row.id}
+              align={row.numeric ? "right" : "left"}
+              padding={row.disablePadding ? "none" : "normal"}
+              sortDirection={orderBy === row.id ? order : false}
+            >
+              <Tooltip
+                title="Sort"
+                placement={row.numeric ? "bottom-end" : "bottom-start"}
+                enterDelay={300}
               >
-                <Tooltip
-                  title="Sort"
-                  placement={row.numeric ? "bottom-end" : "bottom-start"}
-                  enterDelay={300}
+                <TableSortLabel
+                  active={orderBy === row.id}
+                  direction={order}
+                  onClick={this.createSortHandler(row.id)}
                 >
-                  <TableSortLabel
-                    active={orderBy === row.id}
-                    direction={order}
-                    onClick={this.createSortHandler(row.id)}
-                  >
-                    {row.label}
-                  </TableSortLabel>
-                </Tooltip>
-              </TableCell>
-            );
-          }, this)}
+                  {row.label}
+                </TableSortLabel>
+              </Tooltip>
+            </TableCell>
+          ))}
         </TableRow>
       </TableHead>
     );
@@ -107,115 +104,85 @@ EnhancedTableHead.propTypes = {
   onSelectAllClick: PropTypes.func.isRequired,
   order: PropTypes.string.isRequired,
   orderBy: PropTypes.string.isRequired,
-  rowCount: PropTypes.number.isRequired
+  rowCount: PropTypes.number.isRequired,
+  rows: PropTypes.array.isRequired
 };
 
-const toolbarStyles = theme => ({
-  root: {
-    paddingRight: theme.spacing.unit
-  },
-  highlight:
-    theme.palette.type === "light"
-      ? {
-          color: theme.palette.secondary.main,
-          backgroundColor: lighten(theme.palette.secondary.light, 0.85)
-        }
-      : {
-          color: theme.palette.text.primary,
-          backgroundColor: theme.palette.secondary.dark
-        },
-  spacer: {
-    flex: "1 1 90%"
-  },
-  actions: {
-    color: theme.palette.text.secondary
-  },
-  title: {
-    flex: "0 0 auto"
-  }
-});
-
-let EnhancedTableToolbar = props => {
-  const {
-    numSelected,
-    classes,
-    pageLabel,
-    handleStartEditing,
-    handleDeleteItems,
-    handleStartAdding
-  } = props;
-
-  return (
-    <Toolbar
-      className={classNames(classes.root, {
-        [classes.highlight]: numSelected > 0
-      })}
-    >
-      <div className={classes.title}>
-        {numSelected > 0 ? (
-          <Typography color="inherit" variant="subtitle1">
-            {numSelected} selected
-          </Typography>
-        ) : (
-          <Typography variant="h6" id="tableTitle">
-            {pageLabel}
-          </Typography>
-        )}
-      </div>
-      <div className={classes.spacer} />
-      <div className={classes.actions}>
-        {numSelected > 0 ? (
-          <div>
-            {numSelected === 1 && (
-              <Tooltip title="Edit">
-                <IconButton
-                  aria-label="Edit"
-                  onClick={() => handleStartEditing()}
-                >
-                  <Edit />
-                </IconButton>
-              </Tooltip>
-            )}
-            <Tooltip title="Delete">
+const EnhancedTableToolbar = ({
+  numSelected,
+  pageLabel,
+  handleStartEditing,
+  handleDeleteItems,
+  handleStartAdding
+}) => (
+  <Toolbar
+    sx={[
+      { pr: 1 },
+      numSelected > 0 &&
+        (theme =>
+          theme.palette.mode === "light"
+            ? {
+                color: theme.palette.secondary.main,
+                backgroundColor: lighten(theme.palette.secondary.light, 0.85)
+              }
+            : {
+                color: theme.palette.text.primary,
+                backgroundColor: theme.palette.secondary.dark
+              })
+    ]}
+  >
+    <Box sx={{ flex: "0 0 auto" }}>
+      {numSelected > 0 ? (
+        <Typography color="inherit" variant="subtitle1">
+          {numSelected} selected
+        </Typography>
+      ) : (
+        <Typography variant="h6" id="tableTitle">
+          {pageLabel}
+        </Typography>
+      )}
+    </Box>
+    <Box sx={{ flex: "1 1 90%" }} />
+    <Box sx={{ color: "text.secondary" }}>
+      {numSelected > 0 ? (
+        <Box sx={{ display: "flex" }}>
+          {numSelected === 1 && (
+            <Tooltip title="Edit">
               <IconButton
-                aria-label="Delete"
-                onClick={() => handleDeleteItems()}
+                aria-label="Edit"
+                onClick={() => handleStartEditing()}
               >
-                <Delete />
+                <Edit />
               </IconButton>
             </Tooltip>
-          </div>
-        ) : (
-          <Tooltip title="Add">
-            <IconButton aria-label="Add" onClick={() => handleStartAdding()}>
-              <Add />
+          )}
+          <Tooltip title="Delete">
+            <IconButton
+              aria-label="Delete"
+              onClick={() => handleDeleteItems()}
+            >
+              <Delete />
             </IconButton>
           </Tooltip>
-        )}
-      </div>
-    </Toolbar>
-  );
-};
+        </Box>
+      ) : (
+        <Tooltip title="Add">
+          <IconButton aria-label="Add" onClick={() => handleStartAdding()}>
+            <Add />
+          </IconButton>
+        </Tooltip>
+      )}
+    </Box>
+  </Toolbar>
+);
 
 EnhancedTableToolbar.propTypes = {
-  classes: PropTypes.object.isRequired,
-  numSelected: PropTypes.number.isRequired
+  numSelected: PropTypes.number.isRequired,
+  pageLabel: PropTypes.string,
+  handleStartEditing: PropTypes.func,
+  handleDeleteItems: PropTypes.func,
+  handleStartAdding: PropTypes.func
 };
-
-EnhancedTableToolbar = withStyles(toolbarStyles)(EnhancedTableToolbar);
-
-const styles = theme => ({
-  root: {
-    width: "100%",
-    marginTop: theme.spacing.unit * 3
-  },
-  table: {
-    minWidth: 1020
-  },
-  tableWrapper: {
-    overflowX: "auto"
-  }
-});
 
 class EnhancedTable extends React.Component {
   constructor(props) {
@@ -236,7 +203,7 @@ class EnhancedTable extends React.Component {
       : null;
   }
 
-  handleRequestSort = (event, property) => {
+  handleRequestSort = (_event, property) => {
     const orderBy = property;
     let order = "desc";
 
@@ -255,7 +222,7 @@ class EnhancedTable extends React.Component {
     this.setState({ selected: [] });
   };
 
-  handleClick = (event, id) => {
+  handleClick = (_event, id) => {
     const { selected } = this.state;
     const selectedIndex = selected.indexOf(id);
     let newSelected = [];
@@ -276,12 +243,12 @@ class EnhancedTable extends React.Component {
     this.setState({ selected: newSelected });
   };
 
-  handleChangePage = (event, page) => {
+  handleChangePage = (_event, page) => {
     this.setState({ page });
   };
 
   handleChangeRowsPerPage = event => {
-    this.setState({ rowsPerPage: event.target.value });
+    this.setState({ rowsPerPage: parseInt(event.target.value, 10), page: 0 });
   };
 
   isSelected = id => this.state.selected.indexOf(id) !== -1;
@@ -308,13 +275,13 @@ class EnhancedTable extends React.Component {
   };
 
   render() {
-    const { classes, label, rows, handleStartAdding } = this.props;
+    const { label, rows, handleStartAdding } = this.props;
     const { data, order, orderBy, selected, rowsPerPage, page } = this.state;
     const emptyRows =
       rowsPerPage - Math.min(rowsPerPage, data.length - page * rowsPerPage);
 
     return (
-      <Paper className={classes.root}>
+      <Paper sx={{ width: "100%", mt: 3 }}>
         <EnhancedTableToolbar
           pageLabel={label}
           handleDeleteItems={this.handleDeleteItems}
@@ -322,8 +289,8 @@ class EnhancedTable extends React.Component {
           handleStartAdding={handleStartAdding}
           numSelected={selected.length}
         />
-        <div className={classes.tableWrapper}>
-          <Table className={classes.table} aria-labelledby="tableTitle">
+        <Box sx={{ overflowX: "auto" }}>
+          <Table sx={{ minWidth: 1020 }} aria-labelledby="tableTitle">
             <EnhancedTableHead
               numSelected={selected.length}
               order={order}
@@ -365,29 +332,19 @@ class EnhancedTable extends React.Component {
               )}
             </TableBody>
           </Table>
-        </div>
+        </Box>
         <TablePagination
           rowsPerPageOptions={[5, 10, 25]}
           component="div"
           count={data.length}
           rowsPerPage={rowsPerPage}
           page={page}
-          backIconButtonProps={{
-            "aria-label": "Previous Page"
-          }}
-          nextIconButtonProps={{
-            "aria-label": "Next Page"
-          }}
-          onChangePage={this.handleChangePage}
-          onChangeRowsPerPage={this.handleChangeRowsPerPage}
+          onPageChange={this.handleChangePage}
+          onRowsPerPageChange={this.handleChangeRowsPerPage}
         />
       </Paper>
     );
   }
 }
 
-EnhancedTable.propTypes = {
-  classes: PropTypes.object.isRequired
-};
-
-export default withStyles(styles)(EnhancedTable);
+export default EnhancedTable;
