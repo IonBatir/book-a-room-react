@@ -1,4 +1,4 @@
-import { LocationCity, Hotel, RateReview, ListAlt } from "@material-ui/icons";
+import { LocationCity, Hotel, RateReview, ListAlt } from "@mui/icons-material";
 
 export const SITE_NAME = "Book A Room - Control Panel";
 
